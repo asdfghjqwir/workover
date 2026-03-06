@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ドブ捨てマネー報告書：残業タダ働き編</title>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@900&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-color: #00F5FF; --accent-pink: #FF007F; --yellow: #FFD700; --black: #1A1A1A; }
+        body { background-color: var(--bg-color); font-family: 'M PLUS Rounded 1c', sans-serif; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; transition: background-color 0.5s ease; box-sizing: border-box; }
+        #app { width: 100%; max-width: 380px; background: #fff; border: 5px solid var(--black); border-radius: 30px; box-shadow: 10px 10px 0px var(--black); padding: 30px 20px; text-align: center; box-sizing: border-box; }
+        #quiz, #loading, #result { display: none; }
+        #quiz { display: block; }
+        h1 { font-size: 1.4rem; margin-bottom: 25px; line-height: 1.4; color: var(--black); }
+        .input-group { text-align: left; margin-bottom: 20px; }
+        label { font-size: 0.8rem; font-weight: 900; color: var(--black); margin-left: 5px; }
+        select, input[type="number"] { width: 100%; padding: 15px; border: 4px solid var(--black); border-radius: 15px; margin-top: 8px; font-size: 1.1rem; font-weight: 900; box-sizing: border-box; outline: none; background: #fff; font-family: 'M PLUS Rounded 1c', sans-serif; }
+        .result-card { background: #fff; border: 4px solid var(--black); border-radius: 25px; padding: 40px 15px 20px; margin-bottom: 25px; position: relative; }
+        .result-label { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); background: var(--yellow); color: var(--black); font-size: 0.9rem; padding: 6px 25px; border-radius: 50px; border: 4px solid var(--black); white-space: nowrap; box-shadow: 4px 4px 0px var(--black); }
+        #result-rank { font-size: 1.4rem; font-weight: 900; margin-bottom: 10px; color: #333; }
+        .total-loss { font-size: 2.8rem; font-weight: 900; color: var(--accent-pink); line-height: 1.1; margin: 15px 0; text-shadow: 2px 2px 0px var(--black); word-break: break-all; }
+        .section-box { border-top: 4px solid var(--black); margin: 20px 0 10px; padding-top: 15px; text-align: left; }
+        .tag { color: #fff; font-size: 0.7rem; padding: 3px 12px; border-radius: 8px; border: 2px solid var(--black); display: inline-block; margin-bottom: 8px; font-weight: 900; }
+        .desc { font-size: 0.85rem; font-weight: 900; color: var(--black); line-height: 1.5; }
+        .solution-list { list-style: none; padding: 0; margin: 5px 0 0; }
+        .solution-list li { font-size: 0.85rem; font-weight: 900; margin-bottom: 5px; position: relative; padding-left: 20px; color: var(--black); }
+        .solution-list li::before { content: "✔"; position: absolute; left: 0; color: var(--accent-pink); }
+        .share-btn { width: 100%; padding: 16px; border: 4px solid var(--black); border-radius: 50px; font-weight: 900; font-size: 1.1rem; cursor: pointer; background: #000; color: #fff; box-shadow: 0 6px 0px #444; transition: 0.1s; margin-bottom: 15px; display: block; text-decoration: none; font-family: inherit; box-sizing: border-box; text-align: center; }
+        .share-btn:active { transform: translateY(4px); box-shadow: 0 2px 0px #444; }
+        .physics-button { width: 100%; padding: 14px; border: 4px solid var(--black); border-radius: 20px; font-weight: 900; cursor: pointer; background: #FF9900; color: #000; box-shadow: 0 8px 0px var(--black); transition: 0.1s; display: block; text-decoration: none; box-sizing: border-box; text-align: center; margin-bottom: 15px; font-size: 0.95rem; font-family: 'M PLUS Rounded 1c', sans-serif; }
+        .physics-button:active { transform: translateY(6px); box-shadow: 0 2px 0px var(--black); }
+        .btn-main { width: 100%; padding: 18px; border: 4px solid var(--black); border-radius: 50px; font-weight: 900; font-size: 1.1rem; background: var(--yellow); box-shadow: 0 6px 0px var(--black); cursor: pointer; font-family: 'M PLUS Rounded 1c', sans-serif; }
+        .btn-main:active { transform: translateY(4px); box-shadow: 0 2px 0px var(--black); }
+        #loading { padding: 40px 0; }
+        #loading h2 { font-size: 1.2rem; color: var(--black); animation: pulse 1s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+        .sub-note { font-size: 0.75rem; font-weight: 900; color: var(--black); margin-top: -10px; margin-bottom: 20px; opacity: 0.8; }
+        .reset-btn { width: 100%; padding: 14px; border: 4px solid var(--black); border-radius: 50px; font-weight: 900; font-size: 1rem; background: #eee; box-shadow: 0 4px 0px var(--black); cursor: pointer; font-family: 'M PLUS Rounded 1c', sans-serif; }
+        .reset-btn:active { transform: translateY(3px); box-shadow: 0 1px 0px var(--black); }
+    </style>
+</head>
+<body>
+<div id="app">
+    <div id="quiz">
+        <h1>⏰ ドブ捨てマネー報告書<br><span style="font-size:0.8em;color:var(--accent-pink);">〜残業タダ働き編〜<br>サービス残業代をNISAに回してたら？</span></h1>
+        <div class="input-group">
+            <label>現在の年齢（18歳〜80歳）</label>
+            <input type="number" id="age" inputmode="numeric" min="18" max="80" placeholder="例: 28">
+        </div>
+        <div class="input-group">
+            <label>あなたの時給は？（目安）</label>
+            <select id="hourly">
+                <option value="1000">約1,000円（最低賃金付近）</option>
+                <option value="1500" selected>約1,500円（一般的な会社員）</option>
+                <option value="2000">約2,000円（中堅社員）</option>
+                <option value="3000">約3,000円（管理職・専門職）</option>
+                <option value="5000">約5,000円（高収入層）</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>月のサービス残業時間は？</label>
+            <select id="hours">
+                <option value="5">月5時間（良心的なブラック）</option>
+                <option value="20" selected>月20時間（普通のブラック）</option>
+                <option value="40">月40時間（本格的なブラック）</option>
+                <option value="80">月80時間（過労死ライン）</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>何年続けてる？</label>
+            <select id="years">
+                <option value="1">1年未満（まだ逃げられる）</option>
+                <option value="3" selected>3年（沼にはまってる）</option>
+                <option value="5">5年（完全に慣れてしまった）</option>
+                <option value="10">10年以上（人生を捧げた）</option>
+            </select>
+        </div>
+        <button class="btn-main" onclick="diagnose()">💸 損失を査定する</button>
+    </div>
+
+    <div id="loading">
+        <h2>⏰ 搾取された時間を計算中...</h2>
+    </div>
+
+    <div id="result">
+        <div class="result-card">
+            <div class="result-label">診断結果</div>
+            <div id="result-rank">---</div>
+            <div class="total-loss" id="totalLossDisplay">¥0</div>
+            <div class="sub-note">※このまま定年まで続けた場合（年利5%複利）</div>
+            <div class="section-box">
+                <span class="tag" style="background:var(--bg-color);color:var(--black);">余計なお世話</span>
+                <div class="desc" id="jokeText" style="font-style:italic;"></div>
+            </div>
+            <div class="section-box" style="background:#f9f9f9;padding:15px;border-radius:15px;border:3px solid var(--black);">
+                <span class="tag" style="background:var(--black);color:#fff;">脱出コマンド</span>
+                <ul class="solution-list" id="solutions"></ul>
+            </div>
+        </div>
+        <button class="share-btn" onclick="shareX()">🐦 Xで恥をシェア</button>
+        <a id="amazonLink" href="#" target="_blank" class="physics-button">📦 Amazonで脱出グッズをゲット</a>
+        <button class="reset-btn" onclick="resetApp()">🔄 もう一度診断する</button>
+    </div>
+</div>
+
+<script>
+const jokes = [
+    "サービス残業は「自発的な残業」と呼ばれてますよ。誰が自発的にタダ働きしたいんですか？",
+    "残業代が出ない会社、労働基準法という言葉を知ってますか？あなたの会社に教えてあげてください。",
+    "「みんなやってるから」という理由でタダ働きしてる人、みんなで損してますよ。",
+    "会社への忠誠心、給料に反映されてますか？されてないなら忠誠心を売りすぎてますよ。",
+    "その残業時間、副業に使ってたら今頃いくら稼げてましたか？",
+    "「残業しないと仕事が終わらない」は、仕事量がおかしいか、給料が安すぎるかのどちらかですよ。",
+    "タダ働きを続けてる間、転職市場のあなたの価値は下がり続けてますよ。",
+    "上司に「ありがとう」と言われるたびに、あなたの財布が薄くなってますよ。",
+    "サービス残業を断れない人、「NO」という言葉を練習してみてください。",
+    "その会社、あなたがいなくなっても翌日から普通に動きますよ。",
+    "残業代を請求する権利、全員にありますよ。使ってないのはあなたの選択ですよ。",
+    "「頑張れば評価される」と信じてサービス残業してる人、評価されてますか？",
+    "タダ働きの時間、家族と過ごせましたよ。趣味に使えましたよ。副業できましたよ。",
+    "日本の労働生産性がG7最下位な理由、サービス残業と関係ありそうですよ。",
+    "会社のために頑張る気持ちは素晴らしい。でも会社はあなたのために頑張ってますか？",
+    "36協定という言葉、知ってますか？あなたを守るために存在してますよ。",
+    "転職した人の8割が「もっと早く辞めればよかった」と言いますよ。",
+    "サービス残業を黙って続ける人、会社に「このままでいいんだ」と思わせてますよ。",
+    "あなたの時間、会社のものじゃないですよ。あなたのものですよ。",
+    "その残業時間×時給×複利、計算してみましたか？ここに書いてありますよ。"
+];
+
+const escapeCommands = [
+    "残業時間を記録して月末に可視化する",
+    "転職サイトに登録して市場価値を確認する",
+    "労働基準監督署への相談を検討する",
+    "残業代請求の方法を調べる（3年分さかのぼれる）",
+    "副業を始めて会社依存度を下げる",
+    "定時退社を週1回だけ試してみる"
+];
+
+function diagnose() {
+    const age = parseInt(document.getElementById('age').value);
+    const hourly = parseInt(document.getElementById('hourly').value);
+    const hours = parseInt(document.getElementById('hours').value);
+    const pastYears = parseInt(document.getElementById('years').value);
+
+    if (isNaN(age) || age < 18 || age > 80) { alert('18歳から80歳の間で入力してください。'); return; }
+
+    document.getElementById('quiz').style.display = 'none';
+    document.getElementById('loading').style.display = 'block';
+
+    setTimeout(() => {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('result').style.display = 'block';
+
+        const monthly = hourly * hours;
+        const avgLife = 65;
+        const yearsLeft = Math.max(1, avgLife - age);
+        const r = 0.05 / 12;
+
+        const pastMonths = pastYears * 12;
+        const pastLoss = monthly * (Math.pow(1 + r, pastMonths) - 1) / r;
+        const futureMonths = yearsLeft * 12;
+        const futureLoss = monthly * (Math.pow(1 + r, futureMonths) - 1) / r;
+        const totalLoss = pastLoss + futureLoss;
+
+        let displayMoney = totalLoss >= 100000000
+            ? (totalLoss / 100000000).toFixed(1) + "億円"
+            : Math.floor(totalLoss / 10000).toLocaleString() + "万円";
+
+        document.getElementById('totalLossDisplay').innerText = "¥" + displayMoney;
+
+        let rank = "", bgColor = "";
+        if (totalLoss >= 100000000) { rank = "🔴 会社に人生を捧げた烈士"; bgColor = "#FF007F"; }
+        else if (totalLoss >= 50000000) { rank = "🟣 ブラック企業の功労者"; bgColor = "#6A0DAD"; }
+        else if (totalLoss >= 20000000) { rank = "🟠 搾取され続ける善良な社員"; bgColor = "#FF4500"; }
+        else if (totalLoss >= 5000000) { rank = "🔵 タダ働き中級者"; bgColor = "#0055AA"; }
+        else { rank = "🟢 まだ逃げられる予備軍"; bgColor = "#2E7D32"; }
+
+        document.body.style.backgroundColor = bgColor;
+        document.getElementById('result-rank').innerText = rank;
+        document.getElementById('jokeText').innerText = jokes[Math.floor(Math.random() * jokes.length)];
+
+        const solList = document.getElementById('solutions');
+        solList.innerHTML = "";
+        const shuffled = [...escapeCommands].sort(() => 0.5 - Math.random());
+        shuffled.slice(0, 3).forEach(cmd => {
+            const li = document.createElement('li');
+            li.innerText = cmd;
+            solList.appendChild(li);
+        });
+
+        const keywords = ["転職 思考法 本", "副業 始め方 本", "労働基準法 本", "時間管理 本"];
+        const searchWord = encodeURIComponent(keywords[Math.floor(Math.random() * keywords.length)]);
+        document.getElementById('amazonLink').href = "https://www.amazon.co.jp/s?k=" + searchWord + "&tag=aicheck-22";
+    }, 1200);
+}
+
+function shareX() {
+    const rank = document.getElementById('result-rank').innerText;
+    const loss = document.getElementById('totalLossDisplay').innerText;
+    const text = encodeURIComponent("【ドブ捨てマネー報告書⏰残業タダ働き編】\nサービス残業を続けた結果、生涯損失（新NISA複利換算）は「" + loss + "」でした…💸\n\nランク：" + rank + "\n\n#ドブ捨てマネー報告書 #サービス残業 #転職");
+    window.open("https://twitter.com/intent/tweet?text=" + text, '_blank');
+}
+
+function resetApp() {
+    document.getElementById('result').style.display = 'none';
+    document.getElementById('quiz').style.display = 'block';
+    document.body.style.backgroundColor = '#00F5FF';
+}
+</script>
+</body>
+</html>
